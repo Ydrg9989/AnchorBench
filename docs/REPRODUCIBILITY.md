@@ -130,7 +130,7 @@ a metric by a few hundredths (`results/rebuttal/cot_replication/README.md`).
 
 ## Results: what is committed and what is downloaded
 
-The raw generations are about 630 MB and are not in git. They are published
+The raw generations are about 670 MB and are not in git. They are published
 as one tarball per experiment on
 [Google Drive](https://drive.google.com/drive/folders/1Befi102mkvXQomB1zwCPS_m0_4OlKH2M?usp=sharing),
 built by `scripts/make_result_bundles.sh`:
@@ -143,6 +143,8 @@ anchorbench-results-revision.tar.gz            gold shift, sampling, mitigation
 anchorbench-results-decoding_sampling_robustness.tar.gz
 anchorbench-results-mitigation_ignore_anchor.tar.gz
 anchorbench-results-icl_dist_core.tar.gz, anchorbench-results-icl_dist_api.tar.gz
+anchorbench-results-history_matched.tar.gz     re-run of Table 13, 10 models
+anchorbench-results-tool_plaintext.tar.gz      re-run of Table 15, 5 models
 ```
 
 Extract them into `results/` and check them against the committed manifest:
@@ -236,8 +238,8 @@ rates 0.92 to 1.00). Those files hold the MAE_ts, Disc_match, MAE_plain and
 Disc_plain columns below. MAE_std and Disc_std score the same History
 generations against the plain `control` condition, and the structured Tool
 columns are the Tool cells of `results/full_benchmark/unified_all_suites.json`.
-The per-record generations of the two re-runs (37 MB) are not in the Drive
-bundles.
+The per-record generations of the two re-runs (37 MB) are the
+`history_matched` and `tool_plaintext` bundles on Drive.
 
 In both tables a cell reads published value -> re-run value.
 

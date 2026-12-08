@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checksum the raw model generations under results/.
 #
-# results/ is ~631 MB, almost all of it per-record generations, so it is
+# results/ is ~670 MB, almost all of it per-record generations, so it is
 # gitignored and published as downloadable tarballs instead. This manifest is what
 # git carries: it lets anyone verify a downloaded tarball holds the same
 # bytes the paper's numbers were computed from.

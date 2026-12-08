@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the results/ tarballs for publication.
 #
-# results/ is ~631 MB of raw model generations, too large for git. It is
+# results/ is ~670 MB of raw model generations, too large for git. It is
 # published as downloadable tarballs instead, one per experiment.
 #
 # NOTE: Google Drive gives no DOI and no permanence guarantee. If a citable
@@ -32,6 +32,8 @@ BUNDLES=(
     mitigation_ignore_anchor
     icl_dist_core
     icl_dist_api
+    history_matched
+    tool_plaintext
 )
 
 mkdir -p "$OUT"
