@@ -83,6 +83,17 @@ build/
 /results/rebuttal/**/_logs/
 /results/rebuttal/**/*.log
 
+# The two addendum re-runs (docs/REPRODUCIBILITY.md, "Not reproducible from
+# the release"): one summary.json per model, 15 files and ~8 KB in all.
+!/results/history_matched/
+/results/history_matched/**/*
+!/results/history_matched/**/
+!/results/history_matched/**/summary.json
+!/results/tool_plaintext/
+/results/tool_plaintext/**/*
+!/results/tool_plaintext/**/
+!/results/tool_plaintext/**/summary.json
+
 # Archives and backups
 *.zip
 *.tar.gz

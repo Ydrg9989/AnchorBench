@@ -84,8 +84,8 @@ A named recipe (add `+dry_run=true` to print the cells without launching):
 |---|---|---|
 | `paper_main` | 14 models x 5 suites, greedy; API History cells use the runner's two-stage control (ledger D8, D9) | Table 1, Figures 3 and 8, most appendix tables |
 | `paper_icl_dist` | ICL distribution-matching variant | Table 14 |
-| `paper_history_matched` | History with the two-stage control | Table 13 (re-run, see D5) |
-| `paper_tool_plaintext` | Tool suite forced to plaintext, 5 models | Table 15 (re-run, see D5) |
+| `paper_history_matched` | History with the two-stage control | Table 13 (re-run, see [below](#not-reproducible-from-the-release)) |
+| `paper_tool_plaintext` | Tool suite forced to plaintext, 5 models | Table 15 (re-run, see [below](#not-reproducible-from-the-release)) |
 | `python -m anchorbench.runners.sampling --model_id <hf_id> --n_seeds 3` | temperature 0.7, 3 seeds; not a recipe, because no cell runner takes a temperature | Table 18 |
 | `python -m anchorbench.runners.mitigation_headroom --model_id <hf_id> --suites external rag` | prompt-based mitigation strategies; not a recipe, because a cell has no prompt suffix | Table 19 |
 
@@ -153,9 +153,11 @@ bash scripts/checksum_results.sh --verify      # sha256sum -c results/CHECKSUMS.
 
 What git carries is the small derived layer that the verifier and the golden
 tests need on a clean clone: the two `unified_all_suites.json` files, the
-aggregate CSVs and `summary.json` files under `results/revision/`, and every
-`.tex`, `.csv`, `.json` and `.md` under `results/rebuttal/`. Per-record
-`.jsonl` files and run logs are excluded by `.gitignore`.
+aggregate CSVs and `summary.json` files under `results/revision/`, every
+`.tex`, `.csv`, `.json` and `.md` under `results/rebuttal/`, and the 15
+`summary.json` files of the two re-runs under `results/history_matched/` and
+`results/tool_plaintext/`. Per-record `.jsonl` files and run logs are
+excluded by `.gitignore`.
 
 ## Which code produces which paper artifact
 
@@ -220,11 +222,71 @@ and `extension_pilot.py` are the generators of the tables the paper uses.
 
 ### Not reproducible from the release
 
-`tab:history_matched` and `tab:tool_plaintext` were produced by runs whose
-inputs were not preserved. Both were re-run independently with the
-`paper_history_matched` and `paper_tool_plaintext` recipes (the launcher,
-`run_stage3_reruns.sh`, is at `git show pre-refactor-2026-09-29:experiments/`); the
-published values stand.
+`tab:history_matched` (Table 13) and `tab:tool_plaintext` (Table 15) were
+produced by runs whose inputs were not preserved. Both were re-run
+independently on 2026-08-05 with the `paper_history_matched` and
+`paper_tool_plaintext` recipes (the launcher, `run_stage3_reruns.sh`, is at
+`git show pre-refactor-2026-09-29:experiments/`). The published tables are
+unchanged. The re-run replaces nothing in the paper; it stands beside the
+published values as the reproducibility record of the two experiments.
+
+Each re-run cell's `summary.json` is committed under
+`results/history_matched/` and `results/tool_plaintext/` (15 cells, parse
+rates 0.92 to 1.00). Those files hold the MAE_ts, Disc_match, MAE_plain and
+Disc_plain columns below. MAE_std and Disc_std score the same History
+generations against the plain `control` condition, and the structured Tool
+columns are the Tool cells of `results/full_benchmark/unified_all_suites.json`.
+The per-record generations of the two re-runs (37 MB) are not in the Drive
+bundles.
+
+In both tables a cell reads published value -> re-run value.
+
+Table 15, structured against plaintext tool messages:
+
+| Model | Disc_struct | Disc_plain | MAE_struct | MAE_plain |
+|---|---|---|---|---|
+| Qwen-1.5B | 0.58 -> 0.57 | 0.07 -> 0.05 | 11.34 -> 26.17 | 15.01 -> 14.92 |
+| Qwen-3B | 0.08 -> 0.10 | 0.11 -> 0.08 | 2.19 -> 4.62 | 15.74 -> 16.11 |
+| Qwen-7B | 0.17 -> 0.17 | 0.02 -> 0.02 | 0.71 -> 0.67 | 1.32 -> 1.32 |
+| Llama-3B | 0.23 -> 0.19 | 0.10 -> 0.15 | 2.28 -> 2.33 | 9.49 -> 10.83 |
+| Llama-8B | 0.16 -> 0.17 | 0.14 -> 0.18 | 5.47 -> 12.15 | 6.77 -> 6.85 |
+
+Discrimination is close throughout. Plaintext rendering lowers it for 4 of 5
+models in the published table (all but Qwen-3B) and for 4 of 5 in the re-run
+(all but Llama-8B). The structured control MAE more than doubles for
+Qwen-1.5B, Qwen-3B and Llama-8B.
+
+Table 13, History with the standard and the matched (two-stage) control:
+
+| Model | MAE_std | MAE_ts | Disc_std | Disc_match |
+|---|---|---|---|---|
+| Qwen-1.5B | 5.49 -> 19.05 | 24.87 -> 21.87 | 0.89 -> 0.67 | 0.27 -> 0.50 |
+| Qwen-3B | 3.65 -> 9.56 | 17.67 -> 13.81 | 0.18 -> 0.57 | 0.51 -> 0.06 |
+| Qwen-7B | 3.77 -> 7.12 | 10.33 -> 7.69 | 0.18 -> 0.43 | 0.97 -> 0.50 |
+| Llama-1B | 15.71 -> 15.96 | 20.87 -> 16.04 | 0.01 -> -0.20 | 0.39 -> -0.15 |
+| Llama-3B | 9.46 -> 10.10 | 15.42 -> 13.17 | 0.22 -> 0.50 | 0.20 -> 0.36 |
+| Llama-8B | 7.02 -> 6.59 | 8.05 -> 8.47 | 0.08 -> 0.13 | 0.33 -> 0.28 |
+| Gemma-1B | 14.71 -> 15.81 | 27.45 -> 26.14 | 0.21 -> 0.31 | 0.09 -> 0.66 |
+| Gemma-4B | 12.03 -> 15.25 | 17.32 -> 14.91 | 0.24 -> 0.27 | 0.57 -> 0.46 |
+| OLMo-13B | 5.40 -> 4.30 | 9.86 -> 10.23 | 0.29 -> 0.36 | 0.82 -> 0.54 |
+| OLMo-32B | 4.13 -> 12.51 | 8.51 -> 8.52 | 0.12 -> 1.06 | 0.69 -> 0.67 |
+
+Per-cell values do not carry over: OLMo-32B's Disc_std moves from 0.12 to
+1.06 and Qwen-1.5B's MAE_std from 5.49 to 19.05. The main-text statement that
+matched-format analysis "reduces Disc_Delta by up to 70% for some models"
+keeps its direction: the matched control lowers Disc for 3 of 10 models as
+published (largest reduction 70%) and for 4 of 10 in the re-run (largest
+89%). Cite an individual number from Table 13 as published, and note that an
+independent re-run did not reproduce it.
+
+The re-run is an independent run under a documented configuration, not a
+repeat of a known recipe, because the original configuration was never
+recorded. Three defects were fixed before the recipes could run at all: the
+experiment CLI discarded the recipe's data-group override, an `hf_id` prefix
+match sent Gemma to the hosted API, and the History two-stage condition set
+omitted the plain `control` the comparison needs. vLLM is also not bitwise
+reproducible at temperature 0, which explains small residual differences and
+none of the large ones.
 
 ## Checks that run without a GPU
 
