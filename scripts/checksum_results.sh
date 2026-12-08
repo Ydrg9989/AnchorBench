@@ -24,11 +24,13 @@ fi
 
 # Cover everything that goes into the published tarballs. Run logs are excluded:
 # they embed absolute paths from the machine that produced them, so they are
-# neither reproducible nor publishable.
+# neither reproducible nor publishable. smoke_sanity/ is a pipeline smoke test
+# that is in no tarball.
 echo "Hashing results/ ..."
 find results -type f \
     -not -name '*.log' \
     -not -path '*/_logs/*' \
+    -not -path 'results/smoke_sanity/*' \
     -not -name 'CHECKSUMS.sha256' \
     | LC_ALL=C sort \
     | xargs -d'\n' sha256sum > "$MANIFEST"
